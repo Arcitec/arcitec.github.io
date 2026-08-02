@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Media Evaluator</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen py-10 px-4 flex items-center justify-center">
+
+  <div class="max-w-2xl w-full bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
+    
+    <!-- Header -->
+    <header class="bg-slate-950/50 p-6 md:p-8 border-b border-slate-700 text-center">
+      <h1 class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-amber-200">
+        Media Evaluator
+      </h1>
+    </header>
+
+    <main class="p-6 md:p-8 space-y-8">
+
+      <!-- Final Rating Display Card -->
+      <section class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-6 text-center shadow-inner relative overflow-hidden">
+        <div class="absolute -top-10 -right-10 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+        <h2 class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-2">Final Rating</h2>
+        
+        <!-- Star display -->
+        <div class="flex items-center justify-center my-3">
+          <span id="starDisplay5" class="text-4xl text-amber-400 tracking-widest font-mono">★★½☆☆</span>
+        </div>
+
+        <!-- Numeric breakdown -->
+        <div class="flex items-center justify-center space-x-6 text-sm text-slate-300 mt-4 border-t border-slate-800 pt-4">
+          <div>
+            <span id="score10" class="text-xl font-bold text-slate-100">5.0</span>
+            <span class="text-slate-500">/ 10</span>
+          </div>
+          <div class="h-4 w-px bg-slate-700"></div>
+          <div>
+            <span id="score5" class="text-xl font-bold text-amber-400">2.5</span>
+            <span class="text-slate-500">/ 5 stars</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sliders Section -->
+      <section class="space-y-6">
+
+        <!-- Personal Rating Control -->
+        <div class="bg-slate-900/40 border border-slate-700/50 rounded-xl p-5 space-y-3">
+          <div class="flex justify-between items-center">
+            <label for="personal-slider" class="font-semibold text-slate-200 flex items-center gap-2">
+              <span id="personal-dot" class="w-2.5 h-2.5 rounded-full inline-block transition-colors duration-200"></span>
+              Personal Experience
+            </label>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            What is your personal opinion of the story/plot and the whole experience? Was it enjoyable or beneficial?
+          </p>
+          
+          <div class="pt-2">
+            <input 
+              type="range" 
+              id="personal-slider" 
+              min="0" 
+              max="10" 
+              step="1" 
+              value="5" 
+              class="w-full h-2 bg-slate-700 rounded-lg cursor-pointer transition-colors duration-200"
+            >
+          </div>
+
+          <div>
+            <select id="personal-select" class="w-full bg-slate-800 border border-slate-600 text-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-amber-400 focus:outline-none">
+              <!-- Options populated dynamically -->
+            </select>
+          </div>
+        </div>
+
+        <!-- Aesthetic Rating Control -->
+        <div class="bg-slate-900/40 border border-slate-700/50 rounded-xl p-5 space-y-3">
+          <div class="flex justify-between items-center">
+            <label for="aesthetic-slider" class="font-semibold text-slate-200 flex items-center gap-2">
+              <span id="aesthetic-dot" class="w-2.5 h-2.5 rounded-full inline-block transition-colors duration-200"></span>
+              Aesthetics & Craftsmanship
+            </label>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            What do you think of the visual aesthetics, craftsmanship, and artistic merit?
+          </p>
+
+          <div class="pt-2">
+            <input 
+              type="range" 
+              id="aesthetic-slider" 
+              min="0" 
+              max="10" 
+              step="1" 
+              value="5" 
+              class="w-full h-2 bg-slate-700 rounded-lg cursor-pointer transition-colors duration-200"
+            >
+          </div>
+
+          <div>
+            <select id="aesthetic-select" class="w-full bg-slate-800 border border-slate-600 text-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-amber-400 focus:outline-none">
+              <!-- Options populated dynamically -->
+            </select>
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // --- Data Definitions ---
+    const rawRatingsData = [
+      { score: 10, stars: "★★★★★", personal: "Masterpiece", aesthetic: "Audiovisual Masterwork" },
+      { score: 9,  stars: "★★★★½", personal: "Exceptional", aesthetic: "Visually & Technically Stunning" },
+      { score: 8,  stars: "★★★★",  personal: "Very Good", aesthetic: "Superb Craftsmanship" },
+      { score: 7,  stars: "★★★½",  personal: "Good", aesthetic: "Polished & Stylish" },
+      { score: 6,  stars: "★★★",   personal: "Okay", aesthetic: "Competent & Well-Made" },
+      { score: 5,  stars: "★★½",   personal: "Mixed Feelings", aesthetic: "Plain & Unremarkable" },
+      { score: 4,  stars: "★★",    personal: "Disappointing", aesthetic: "Sloppy & Unpolished" },
+      { score: 3,  stars: "★½",    personal: "Tedious", aesthetic: "Distracting & Clumsy" },
+      { score: 2,  stars: "★",     personal: "Frustrating", aesthetic: "Amateurish & Cheap" },
+      { score: 1,  stars: "½",     personal: "Insufferable", aesthetic: "Appalling Craftsmanship" },
+      { score: 0,  stars: "☆",     personal: "Enraging", aesthetic: "Incoherent Disaster" }
+    ];
+
+    const weights = {
+      personal: 0.75,
+      aesthetic: 0.25
+    };
+
+    // Helper: Round to nearest half star.
+    function nearestHalfStar(starsFloat) {
+      return Math.round(starsFloat * 2.0) / 2.0;
+    }
+
+    // Convert 0-10 score to 5-star string representation.
+    function convertStars(data) {
+      const starRating = nearestHalfStar(data / 2.0);
+      if (starRating === 0.0) {
+        return "☆".repeat(5);
+      }
+      const fullStars = Math.floor(starRating);
+      const halfStar = (starRating % 1 > 0) ? "½" : "";
+      return ("★".repeat(fullStars) + halfStar).padEnd(5, "☆");
+    }
+
+    // Linear interpolation helper.
+    const lerp = (a, b, t) => a + (b - a) * t;
+
+    // --- Non-Linear Multi-Stage Color Interpolator ---
+    // 0  -> Red (H:8, S:75%, L:65%)
+    // 5  -> Yellow (H:52, S:80%, L:65%)
+    // 7  -> Green (H:135, S:70%, L:62%)
+    // 10 -> Luminous White-ish Green (H:95, S:50%, L:85%)
+    function updateControlColor(category) {
+      const slider = document.getElementById(`${category}-slider`);
+      const dot = document.getElementById(`${category}-dot`);
+      const val = parseFloat(slider.value);
+
+      let h, s, l;
+
+      if (val <= 5) {
+        // Stage 1: 0..5 (Red -> Yellow).
+        const t = val / 5;
+        h = lerp(8, 52, t);
+        s = lerp(75, 80, t);
+        l = lerp(65, 65, t);
+      } else if (val <= 7) {
+        // Stage 2: 5..7 (Yellow -> Green).
+        const t = (val - 5) / 2;
+        h = lerp(52, 135, t);
+        s = lerp(80, 70, t);
+        l = lerp(65, 62, t);
+      } else {
+        // Stage 3: 7..10 (Green -> Luminous White-ish Green).
+        const t = (val - 7) / 3;
+        h = lerp(135, 95, t);
+        s = lerp(70, 50, t); // Soft desaturation for a pastel white sheen.
+        l = lerp(62, 85, t); // High lightness for glow.
+      }
+
+      const dynamicColor = `hsl(${h.toFixed(1)}, ${s.toFixed(1)}%, ${l.toFixed(1)}%)`;
+
+      slider.style.accentColor = dynamicColor;
+      if (dot) {
+        dot.style.backgroundColor = dynamicColor;
+      }
+    }
+
+    // --- Synchronize Sliders & Dropdowns ---
+    const categories = ['personal', 'aesthetic'];
+
+    categories.forEach(cat => {
+      const select = document.getElementById(`${cat}-select`);
+      const slider = document.getElementById(`${cat}-slider`);
+
+      // Populate dropdown options: "[Score/10] - Description"
+      rawRatingsData.forEach(item => {
+        const option = document.createElement('option');
+        option.value = item.score;
+        option.textContent = `[${item.score}/10 - ${item.stars}] ${item[cat]}`;
+        select.appendChild(option);
+      });
+
+      // Set initial dropdown value to 5 to match slider default.
+      select.value = "5";
+
+      // Synchronize Slider -> Dropdown
+      slider.addEventListener('input', (e) => {
+        select.value = e.target.value;
+        updateControlColor(cat);
+        calculateTotal();
+      });
+
+      // Synchronize Dropdown -> Slider
+      select.addEventListener('change', (e) => {
+        slider.value = e.target.value;
+        updateControlColor(cat);
+        calculateTotal();
+      });
+
+      // Initialize initial colors.
+      updateControlColor(cat);
+    });
+
+    // --- Live Calculation Engine ---
+    function calculateTotal() {
+      const personalVal = parseFloat(document.getElementById('personal-slider').value);
+      const aestheticVal = parseFloat(document.getElementById('aesthetic-slider').value);
+
+      const totalScore = (personalVal * weights.personal) + (aestheticVal * weights.aesthetic);
+
+      const starRating5 = nearestHalfStar(totalScore / 2.0);
+      const starString = convertStars(totalScore);
+
+      document.getElementById('score10').textContent = totalScore.toFixed(1);
+      document.getElementById('score5').textContent = starRating5.toFixed(1);
+      document.getElementById('starDisplay5').textContent = starString;
+    }
+
+    // Initial calculation on page load.
+    calculateTotal();
+  </script>
+</body>
+</html>
