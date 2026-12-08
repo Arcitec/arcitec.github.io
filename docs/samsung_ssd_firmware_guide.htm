@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Samsung NVMe Firmware Update &amp; 4K Sector Setup</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Samsung NVMe Firmware Update &amp; 4K Sector
+Setup</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#preparation" id="toc-preparation">1. Preparation</a></li>
+<li><a href="#flash-activate-firmware"
+id="toc-flash-activate-firmware">2. Flash &amp; Activate
+Firmware</a></li>
+<li><a href="#switch-to-4k-sectors-destructive"
+id="toc-switch-to-4k-sectors-destructive">3. Switch to 4K Sectors
+(Destructive)</a></li>
+<li><a href="#finalize" id="toc-finalize">4. Finalize</a></li>
+</ul>
+</nav>
+<p><em>Note: Firmware updates are safe because the drive hardware only
+accepts firmware that matches your exact model and is cryptographically
+signed by Samsung (preventing tampering), alongside always having
+fallback firmware slots. However, formatting to 4K sectors will
+<strong>destroy all data</strong> on the drive.</em></p>
+<h3 id="preparation">1. Preparation</h3>
+<ul>
+<li><p><strong>Unmount the drive:</strong> Ensure no partitions are
+mounted on Linux. If busy, find open processes with:</p>
+<pre><code>sudo lsof | grep &lt;mount_path&gt;</code></pre></li>
+<li><p><strong>Set the device variable:</strong> Replace
+<code>nvme1</code> with your actual target device name:</p>
+<pre><code>SSD_DEV=nvme1</code></pre></li>
+</ul>
+<h3 id="flash-activate-firmware">2. Flash &amp; Activate Firmware</h3>
+<ul>
+<li><p><strong>Check drive capabilities &amp; current slots:</strong>
+Inspect <code>id-ctrl</code> to verify how many firmware slots your
+drive supports and confirm slot 1 is read-only. Then run
+<code>fw-log</code> to see the versions stored in each slot
+(<code>frs1</code>, <code>frs2</code>, <code>frs3</code>) and note the
+currently active slot (<code>afi</code>, e.g., <code>0x2</code> means
+slot 2 is active).</p>
+<pre><code>sudo nvme id-ctrl -H &quot;/dev/${SSD_DEV}&quot; | grep -A 5 &quot;frmw&quot;
+sudo nvme fw-log &quot;/dev/${SSD_DEV}&quot;</code></pre></li>
+<li><p><strong>Download firmware to drive:</strong></p>
+<pre><code>sudo nvme fw-download &quot;/dev/${SSD_DEV}&quot; --fw=&quot;GDC5C02Q.bin&quot;</code></pre></li>
+<li><p><strong>Commit to an inactive slot (2 or 3):</strong> Pick the
+slot that is <strong>not</strong> currently active (not
+<code>afi</code>) and <strong>not</strong> slot 1:</p>
+<pre><code>sudo nvme fw-commit &quot;/dev/${SSD_DEV}&quot; --action=1 --slot=2
+# OR
+sudo nvme fw-commit &quot;/dev/${SSD_DEV}&quot; --action=1 --slot=3</code></pre>
+<p><em>Note: <code>--action=1</code> saves the downloaded image to the
+slot and activates it on the next reset. See
+<code>man nvme-fw-commit</code> for other actions (useful for switching
+between existing firmware slots without re-flashing).</em></p>
+<p><em>Note: While a firmware change is pending a reset,
+<code>afi</code> in <code>nvme fw-log</code> shows a two-digit hex value
+(e.g., <code>0x32</code> or <code>0x23</code>). The first digit is the
+<strong>slot queued to activate on reset</strong>, and the second digit
+is the <strong>currently active slot</strong>, so <code>0x32</code>
+means slot 3 will become active after reset while slot 2 is still
+running. Once reset, <code>afi</code> updates to a single digit (e.g.,
+<code>0x3</code>).</em></p></li>
+<li><p><strong>Reset the controller to apply:</strong> (Alternatively,
+reboot the system.)</p>
+<pre><code>sudo nvme reset &quot;/dev/${SSD_DEV}&quot;</code></pre>
+<p><em>If the reset command fails, trigger a manual sysfs
+reset:</em></p>
+<pre><code>echo 1 | sudo tee &quot;/sys/class/nvme/${SSD_DEV}/device/reset&quot;</code></pre></li>
+<li><p><strong>Verify active firmware:</strong> Confirm <code>afi</code>
+points to your new slot and <code>fr</code> displays the new
+version.</p>
+<pre><code>sudo nvme fw-log &quot;/dev/${SSD_DEV}&quot;
+sudo nvme id-ctrl -H &quot;/dev/${SSD_DEV}&quot; | grep &quot;fr &quot;</code></pre></li>
+</ul>
+<h3 id="switch-to-4k-sectors-destructive">3. Switch to 4K Sectors
+(Destructive)</h3>
+<p><em>Why switch to 4K? Unless you need 512-byte compatibility for
+legacy OSes like Windows XP or MS-DOS, you should use native 4K sectors
+to match modern 4K filesystems directly and avoid 512-byte translation
+overhead. It also shrinks the SSD controller’s internal virtual sector
+mapping table by 8x (reducing onboard RAM overhead) and allows LUKS disk
+encryption to detect and use 4K encryption blocks
+automatically.</em></p>
+<ul>
+<li><p><strong>Check supported LBA formats:</strong> Look for the format
+index number that specifies <strong>4096 bytes</strong> data size with
+<strong>0 bytes</strong> metadata size (non-zero metadata formats are
+only for specialized enterprise integrity protocols like T10 DIF/DIX and
+are not used by standard Linux filesystems).</p>
+<pre><code>sudo nvme id-ns -H &quot;/dev/${SSD_DEV}n1&quot; | grep &quot;LBA Format.*Metadata&quot;</code></pre></li>
+<li><p><strong>Format namespace to 4K:</strong> Adjust
+<code>--lbaf=&lt;index&gt;</code> to match your drive’s 4096-byte (with
+0 metadata) LBA Format index from the previous step (it is usually
+<code>--lbaf=1</code> on Samsung’s enterprise drives). <em>(If you get
+<code>ACCESS_DENIED</code>, ensure the drive is unmounted and run the
+controller reset command above).</em></p>
+<pre><code>sudo nvme format --lbaf=1 &quot;/dev/${SSD_DEV}n1&quot;</code></pre>
+<p><em>Note: Unlike firmware updates (which target the physical
+controller, e.g., <code>nvme1</code>), sector formatting targets a
+<strong>namespace</strong>, which is a logical storage volume carved out
+of the SSD. Drives ship with a single namespace by default
+(<code>n1</code>), making <code>/dev/nvme1n1</code> the actual block
+device you format and partition.</em></p></li>
+<li><p><strong>Verify 4K mode:</strong> Confirm the 4096-byte (with 0
+metadata) format now says <code>(in use)</code>.</p>
+<pre><code>sudo nvme id-ns -H &quot;/dev/${SSD_DEV}n1&quot; | grep &quot;LBA Format.*Metadata&quot;</code></pre></li>
+</ul>
+<h3 id="finalize">4. Finalize</h3>
+<ul>
+<li><p><strong>Power cycle (Recommended):</strong> Enterprise NVMe
+drives are built to support live hot-resets via <code>nvme reset</code>,
+so a reboot is not strictly required. However, as an extra precaution,
+shut down the computer completely and leave it unpowered for about a
+minute before turning it back on. This ensures both the drive hardware
+and Linux software states are completely fresh. Afterward, re-verify
+with <code>id-ctrl</code> and <code>id-ns</code> to check your firmware
+version and sector size one last time.</p></li>
+<li><p><strong>Partition:</strong> Use GParted or GNOME Disks to create
+a new GPT partition table and filesystems.</p></li>
+</ul>
+</body>
+</html>
